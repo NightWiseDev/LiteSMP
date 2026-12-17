@@ -1,9 +1,93 @@
-settings:
-  teleport:
-    expired_time: 10 # время истечения запроса
-messages:
-  teleport:
-    accepted_received: "Вы приняли запрос принят."
-    accepted_sender: "Ваш запрос принят."
-    declined: "Вы отклонили запрос."
-    expired: "Время вышло вы не можете принять запрос от этого игрока"
+# ============================================================
+#  LiteSMP - config.yml
+#  Texts live in messages.yml. Apply changes with /litesmp reload
+# ============================================================
+
+teleport:
+  # Seconds the player has to stand still before a teleport happens. 0 = instant.
+  warmup-seconds: 3
+  # Cancel the countdown if the player walks to another block.
+  cancel-on-move: true
+  # Cancel the countdown if the player takes damage.
+  cancel-on-damage: true
+
+# Seconds a player must wait after a successful teleport before using the same feature again.
+# 0 = no cooldown. Players with litesmp.bypass.cooldown ignore these.
+cooldowns:
+  tpa: 10
+  home: 5
+  rtp: 120
+
+tpa:
+  # How long a teleport request stays valid.
+  timeout-seconds: 30
+
+# Where homes are stored. Changing this needs a server restart.
+storage:
+  # "sqlite" - one local file (plugins/LiteSMP/homes.db), nothing to set up. Best for a single server.
+  # "mysql"  - an external database, for servers that share homes (a network) or for hosts that offer MySQL.
+  # If MySQL cannot be reached, the plugin falls back to SQLite and warns in the console.
+  type: sqlite
+  mysql:
+    host: localhost
+    port: 3306
+    database: litesmp
+    username: root
+    password: ""
+    use-ssl: false
+
+homes:
+  # Homes every player gets. Give more with the permission litesmp.homes.<number>
+  # (for example litesmp.homes.10), or all of them with litesmp.homes.unlimited.
+  default-limit: 3
+  # Highest litesmp.homes.<number> permission that is checked.
+  max-permission-check: 100
+  # Name used by /sethome and /home when no name is typed.
+  default-name: home
+  # Worlds where /sethome is not allowed.
+  blocked-worlds: []
+
+rtp:
+  # /rtp only works in these worlds (use the world folder names).
+  enabled-worlds:
+    - world
+  # Where the random area is centred: "spawn", "border" (the world border centre) or "x,z" such as "0,0".
+  center: spawn
+  # The player lands between min-radius and max-radius blocks from the centre.
+  min-radius: 250
+  max-radius: 5000
+  # How many random spots are tried before giving up.
+  max-attempts: 12
+  # Biomes whose name contains one of these words are skipped.
+  blocked-biomes:
+    - ocean
+    - river
+
+# Sounds. The key matches the message key in messages.yml; the message plays this sound.
+# Use sound names from https://minecraft.wiki/w/Sounds.json (for example entity.player.levelup).
+# Remove a line or write "none" for silence.
+sounds:
+  tpa-sent: ui.button.click
+  tpa-received: block.note_block.pling
+  tpa-accepted-target: ui.button.click
+  tpa-accepted-sender: entity.experience_orb.pickup
+  tpa-denied-target: ui.button.click
+  tpa-denied-sender: block.note_block.bass
+  tpa-teleported: entity.enderman.teleport
+  tpa-no-request: block.note_block.bass
+  tpa-expired: block.note_block.bass
+  tpa-sender-offline: block.note_block.bass
+  warmup-started: block.note_block.hat
+  warmup-cancelled-move: block.note_block.bass
+  warmup-cancelled-damage: block.note_block.bass
+  home-set: entity.experience_orb.pickup
+  home-updated: entity.experience_orb.pickup
+  home-teleported: entity.enderman.teleport
+  home-deleted: ui.button.click
+  home-limit: block.note_block.bass
+  home-not-found: block.note_block.bass
+  rtp-teleported: entity.enderman.teleport
+  rtp-failed: block.note_block.bass
+  cooldown: block.note_block.bass
+  player-not-found: block.note_block.bass
+  teleport-failed: block.note_block.bass

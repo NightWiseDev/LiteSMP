@@ -1,82 +1,74 @@
 package by.nightwisedev.litesmp.teleport;
 
-import by.nightwisedev.litesmp.config.SettingsLines;
-import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class TpaManager {
+/**
+ * Keeps pending teleport requests. Pure data: no Bukkit, no messages, no config,
+ * so the rules (one request per target, expiry) are easy to reason about.
+ * <p>
+ * Key = the player who RECEIVED the request, value = who sent it and when.
+ */
+public final class TpaManager {
 
-    private final Map<UUID,TpaRequest> requestMap;
-    private final JavaPlugin plugin;
-
-    private FileConfiguration config;
-
-    public TpaManager(JavaPlugin plugin) {
-        this.plugin = plugin;
-        this.requestMap = new ConcurrentHashMap<>();
-
-        config = plugin.getConfig();
+    public enum SendResult {
+        SENT,
+        ALREADY_PENDING
     }
 
-    public void send(UUID sender,UUID received) {
-        TpaRequest tpaRequest = new TpaRequest(sender,System.currentTimeMillis());
+    private final Map<UUID, TpaRequest> requests = new ConcurrentHashMap<>();
 
-        requestMap.put(received,tpaRequest);
-    }
-    public AcceptResult accept(UUID uuid) {
-        int expiredTime = config.getInt(SettingsLines.TELEPORT_EXPIRED_TIME);
-
-        if(expiredTime <= 0) {
-            expiredTime = 30;
-        }
-
-        long timeoutMillis = expiredTime * 1000L;
-
-        TpaRequest tpaRequest = requestMap.remove(uuid);
-
+    /** A new request to the same target replaces an older one from somebody else. */
+    public SendResult send(UUID sender, UUID target, long timeoutMillis) {
         long now = System.currentTimeMillis();
-
-        if(tpaRequest == null) {
-            return AcceptResult.NO_REQUEST;
+        TpaRequest existing = requests.get(target);
+        if (existing != null && existing.sender().equals(sender) && !existing.isExpired(now, timeoutMillis)) {
+            return SendResult.ALREADY_PENDING;
         }
-
-        if(!tpaRequest.isExpired(now, timeoutMillis)) {
-            Player senderPlayer = Bukkit.getPlayer(tpaRequest.sender());
-            Player receivedPlayer = Bukkit.getPlayer(uuid);
-
-            if(senderPlayer == null) {
-                return AcceptResult.SENDER_OFFLINE;
-            }
-            if (receivedPlayer == null) {
-                return AcceptResult.NO_REQUEST;
-            }
-            senderPlayer.teleport(receivedPlayer.getLocation());
-
-            return AcceptResult.ACCEPT;
-        }
-        return AcceptResult.EXPIRED;
+        requests.put(target, new TpaRequest(sender, now));
+        return SendResult.SENT;
     }
-    public DeclineResult decline(UUID uuid) {
-        TpaRequest tpaRequest = requestMap.remove(uuid);
-        if(tpaRequest == null) {
-            return DeclineResult.NO_REQUEST;
-        }
 
-        Player senderPlayer = Bukkit.getPlayer(tpaRequest.sender());
-        Player receivedPlayer = Bukkit.getPlayer(uuid);
+    /** Takes the request addressed to {@code target}; it can only be used once. */
+    public AcceptResponse accept(UUID target, long timeoutMillis) {
+        TpaRequest request = requests.remove(target);
+        if (request == null) {
+            return new AcceptResponse(AcceptResult.NO_REQUEST, null);
+        }
+        if (request.isExpired(System.currentTimeMillis(), timeoutMillis)) {
+            return new AcceptResponse(AcceptResult.EXPIRED, request.sender());
+        }
+        return new AcceptResponse(AcceptResult.ACCEPTED, request.sender());
+    }
 
-        if(senderPlayer == null) {
-            return DeclineResult.SENDER_OFFLINE;
+    public DeclineResponse decline(UUID target) {
+        TpaRequest request = requests.remove(target);
+        if (request == null) {
+            return new DeclineResponse(DeclineResult.NO_REQUEST, null);
         }
-        if(receivedPlayer == null) {
-            return DeclineResult.NO_REQUEST;
+        return new DeclineResponse(DeclineResult.DECLINED, request.sender());
+    }
+
+    /** Cancels the request this player sent. Returns the target it was addressed to, or null. */
+    public UUID cancel(UUID sender) {
+        for (Map.Entry<UUID, TpaRequest> entry : requests.entrySet()) {
+            if (entry.getValue().sender().equals(sender)) {
+                requests.remove(entry.getKey());
+                return entry.getKey();
+            }
         }
-        return DeclineResult.DECLINE;
+        return null;
+    }
+
+    /** Forgets everything that involves this player (called when they leave). */
+    public void forget(UUID player) {
+        requests.remove(player);
+        requests.values().removeIf(request -> request.sender().equals(player));
+    }
+
+    public void purgeExpired(long timeoutMillis) {
+        long now = System.currentTimeMillis();
+        requests.values().removeIf(request -> request.isExpired(now, timeoutMillis));
     }
 }

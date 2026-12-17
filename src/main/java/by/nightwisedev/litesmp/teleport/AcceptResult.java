@@ -1,8 +1,7 @@
 package by.nightwisedev.litesmp.teleport;
 
 public enum AcceptResult {
-    ACCEPT,
+    ACCEPTED,
     EXPIRED,
-    NO_REQUEST,
-    SENDER_OFFLINE
+    NO_REQUEST
 }

@@ -1,6 +1,75 @@
 name: LiteSMP
 version: '${version}'
-
 main: by.nightwisedev.litesmp.LiteSMP
-api-version: '26.4'
+api-version: '1.21'
+description: Lightweight teleport requests, homes and random teleport for survival servers.
+authors: [nightwisedev]
 load: POSTWORLD
+
+commands:
+  tpa:
+    description: Ask a player if you can teleport to them.
+    usage: /<command> <player>
+    permission: litesmp.tpa
+  tpaccept:
+    description: Accept a teleport request.
+    usage: /<command>
+    permission: litesmp.tpa
+  tpdeny:
+    description: Deny a teleport request.
+    usage: /<command>
+    aliases: [tpadeny]
+    permission: litesmp.tpa
+  tpcancel:
+    description: Cancel the teleport request you sent.
+    usage: /<command>
+    permission: litesmp.tpa
+  rtp:
+    description: Teleport to a random safe location.
+    usage: /<command>
+    aliases: [randomtp]
+    permission: litesmp.rtp
+  sethome:
+    description: Save your current position as a home.
+    usage: /<command> [name]
+    permission: litesmp.home
+  home:
+    description: Teleport to one of your homes.
+    usage: /<command> [name]
+    permission: litesmp.home
+  delhome:
+    description: Delete one of your homes.
+    usage: /<command> <name>
+    permission: litesmp.home
+  homes:
+    description: List your homes.
+    usage: /<command>
+    permission: litesmp.home
+  litesmp:
+    description: LiteSMP administration.
+    usage: /<command> [reload]
+    aliases: [lsmp]
+    permission: litesmp.admin
+
+permissions:
+  litesmp.tpa:
+    description: Use /tpa, /tpaccept, /tpdeny and /tpcancel.
+    default: true
+  litesmp.home:
+    description: Use /sethome, /home, /delhome and /homes.
+    default: true
+  litesmp.rtp:
+    description: Use /rtp.
+    default: true
+  litesmp.homes.unlimited:
+    description: No limit on the number of homes. Use litesmp.homes.<number> for a specific limit.
+    default: op
+  litesmp.bypass.cooldown:
+    description: Ignore all cooldowns.
+    default: op
+  litesmp.bypass.warmup:
+    description: Teleport instantly, without the warm-up countdown.
+    default: op
+  litesmp.admin:
+    description: Use /litesmp reload.
+    default: op

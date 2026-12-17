@@ -1,0 +1,70 @@
+# ============================================================
+#  LiteSMP - messages.yml
+#  Apply changes with /litesmp reload
+#
+#  Formatting: &#rrggbb hex colours, &a-style codes, and MiniMessage tags
+#  such as <gradient:#ff0000:#0000ff>text</gradient>, <click:...> and <hover:...>.
+#  Placeholders: {prefix}, {player}, {seconds}, {name}, {count}, {limit}, {homes}.
+#  A message can also be a list of lines.
+#  The matching sound for each message is set in config.yml under "sounds".
+# ============================================================
+
+prefix: "&#A78BFALiteSMP &8» "
+
+# ---- General ----
+players-only: "{prefix}&#F87171This command can only be used by players."
+player-not-found: "{prefix}&#F87171Player &#A78BFA{player} &#F87171is not online."
+cooldown: "{prefix}&#FBBF24Please wait &#A78BFA{seconds}s &#FBBF24before doing that again."
+teleport-already-pending: "{prefix}&#FBBF24You are already waiting for a teleport."
+warmup-started: "{prefix}&#E5E7EBTeleporting in &#A78BFA{seconds}s&#E5E7EB. Stand still!"
+warmup-cancelled-move: "{prefix}&#F87171Teleport cancelled because you moved."
+warmup-cancelled-damage: "{prefix}&#F87171Teleport cancelled because you took damage."
+teleport-failed: "{prefix}&#F87171The teleport failed. Try again."
+
+# ---- Teleport requests ----
+tpa-usage: "{prefix}&#F87171Usage: &#E5E7EB/tpa [player]"
+tpa-self: "{prefix}&#F87171You cannot teleport to yourself."
+tpa-already-sent: "{prefix}&#FBBF24You already sent a request to &#A78BFA{player}&#FBBF24. Wait for an answer."
+tpa-sent: "{prefix}&#E5E7EBRequest sent to &#A78BFA{player}&#E5E7EB. It expires in {seconds}s."
+tpa-received:
+  - "{prefix}&#A78BFA{player} &#E5E7EBwants to teleport to you."
+  - "{prefix}<click:run_command:/tpaccept><hover:show_text:'&#4ADE80Accept the request'>&#4ADE80[✔ Accept]</hover></click> <click:run_command:/tpdeny><hover:show_text:'&#F87171Deny the request'>&#F87171[✘ Deny]</hover></click> &8· &#E5E7EBExpires in {seconds}s"
+tpa-no-request: "{prefix}&#F87171You have no pending teleport request."
+tpa-expired: "{prefix}&#FBBF24That request has expired."
+tpa-sender-offline: "{prefix}&#F87171{player} is no longer online."
+tpa-accepted-target: "{prefix}&#4ADE80You accepted the request from &#A78BFA{player}&#4ADE80."
+tpa-accepted-sender: "{prefix}&#A78BFA{player} &#4ADE80accepted your request."
+tpa-denied-target: "{prefix}&#FBBF24You denied the request from &#A78BFA{player}&#FBBF24."
+tpa-denied-sender: "{prefix}&#F87171{player} denied your request."
+tpa-cancelled: "{prefix}&#FBBF24Your request to &#A78BFA{player} &#FBBF24was cancelled."
+tpa-cancel-none: "{prefix}&#F87171You have no pending request to cancel."
+tpa-teleported: "{prefix}&#E5E7EBTeleported to &#A78BFA{player}&#E5E7EB."
+
+# ---- Homes ----
+home-invalid-name: "{prefix}&#F87171Home names may only use letters, numbers, '_' and '-' (max 16 characters)."
+home-blocked-world: "{prefix}&#F87171You cannot set a home in this world."
+home-limit: "{prefix}&#F87171You reached your limit of &#A78BFA{limit} &#F87171homes. Delete one with /delhome."
+home-set: "{prefix}&#4ADE80Home &#A78BFA{name} &#4ADE80saved."
+home-updated: "{prefix}&#4ADE80Home &#A78BFA{name} &#4ADE80moved to your current position."
+home-none: "{prefix}&#FBBF24You have no homes yet. Use &#E5E7EB/sethome &#FBBF24to create one."
+home-not-found: "{prefix}&#F87171You have no home called &#A78BFA{name}&#F87171."
+home-world-missing: "{prefix}&#F87171The world of home &#A78BFA{name} &#F87171is not loaded."
+home-teleported: "{prefix}&#E5E7EBWelcome to home &#A78BFA{name}&#E5E7EB."
+home-deleted: "{prefix}&#FBBF24Home &#A78BFA{name} &#FBBF24deleted."
+delhome-usage: "{prefix}&#F87171Usage: &#E5E7EB/delhome [name]"
+homes-list: "{prefix}&#E5E7EBYour homes (&#A78BFA{count}&#E5E7EB/&#A78BFA{limit}&#E5E7EB): {homes}"
+homes-entry: "<click:run_command:'/home {name}'><hover:show_text:'&#E5E7EBTeleport to &#A78BFA{name}'>&#A78BFA{name}</hover></click>"
+homes-separator: "&8, "
+
+# ---- Random teleport ----
+rtp-disabled-world: "{prefix}&#F87171Random teleport is not available in this world."
+rtp-already-searching: "{prefix}&#FBBF24Already searching for a spot..."
+rtp-searching: "{prefix}&#E5E7EBSearching for a safe spot..."
+rtp-failed: "{prefix}&#F87171Could not find a safe spot. Please try again."
+rtp-teleported: "{prefix}&#E5E7EBYou were teleported to a random location."
+
+# ---- Admin ----
+reloaded: "{prefix}&#4ADE80Configuration and messages reloaded."
+admin-help:
+  - "{prefix}&#A78BFALiteSMP &#E5E7EBv{version}"
+  - "{prefix}&#E5E7EB/litesmp reload &8- &#A78BFAreload config.yml and messages.yml"

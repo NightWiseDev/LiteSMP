@@ -1,4 +1,6 @@
 package by.nightwisedev.litesmp.teleport;
 
-public record DeclineResponse() {
+import java.util.UUID;
+
+public record DeclineResponse(DeclineResult result, UUID sender) {
 }

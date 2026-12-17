@@ -1,0 +1,81 @@
+package by.nightwisedev.litesmp.home;
+
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+
+/**
+ * Homes of all players. Reads come from memory (fast, main thread); every change is also
+ * written to the database in the background through {@link HomeStorage}.
+ * <p>
+ * Home names are case-insensitive and stored in lower case.
+ */
+public final class HomeManager {
+
+    private final JavaPlugin plugin;
+    private final HomeStorage storage;
+    private final Map<UUID, Map<String, Home>> homes = new HashMap<>();
+
+    public HomeManager(JavaPlugin plugin, HomeStorage storage) {
+        this.plugin = plugin;
+        this.storage = storage;
+    }
+
+    /** Loads all homes from the database. */
+    public void load() throws SQLException {
+        homes.clear();
+        homes.putAll(storage.loadAll());
+    }
+
+    /** All homes of a player, sorted by name. The returned map is read-only. */
+    public Map<String, Home> homesOf(UUID owner) {
+        Map<String, Home> own = homes.get(owner);
+        return own == null ? Collections.emptyMap() : Collections.unmodifiableMap(own);
+    }
+
+    public void set(UUID owner, String name, Home home) {
+        homes.computeIfAbsent(owner, key -> new TreeMap<>()).put(name, home);
+        storage.save(owner, name, home);
+    }
+
+    public boolean remove(UUID owner, String name) {
+        Map<String, Home> own = homes.get(owner);
+        if (own == null || own.remove(name) == null) {
+            return false;
+        }
+        if (own.isEmpty()) {
+            homes.remove(owner);
+        }
+        storage.delete(owner, name);
+        return true;
+    }
+
+    /**
+     * Re-reads one player's homes from the database. Only needed when the database is shared
+     * between several servers (MySQL), so changes made on another server show up here.
+     */
+    public void refresh(UUID owner) {
+        storage.loadPlayer(owner).thenAccept(fresh ->
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (fresh.isEmpty()) {
+                        homes.remove(owner);
+                    } else {
+                        homes.put(owner, new TreeMap<>(fresh));
+                    }
+                })
+        ).exceptionally(error -> {
+            plugin.getLogger().warning("Could not refresh homes: " + error.getMessage());
+            return null;
+        });
+    }
+
+    public void close() {
+        storage.close();
+    }
+}
