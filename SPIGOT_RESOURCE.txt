@@ -1,0 +1,74 @@
+================================================================
+ SpigotMC resource page - paste into the description box (BBCode)
+================================================================
+
+Title:       LiteSMP - TPA, Homes & RTP in one lightweight plugin
+Tag line:    Teleport requests, homes and random teleport for survival servers. No dependencies.
+Category:    Gameplay or Utilities (choose what fits best when submitting)
+Version:     1.0.0
+Tested on:   fill in the exact Paper versions you tested before publishing
+
+----------------------------------------------------------------
+[CENTER][SIZE=6][B]LiteSMP[/B][/SIZE]
+[I]The essentials every survival server needs, in one small plugin.[/I][/CENTER]
+
+[B]Why LiteSMP?[/B]
+Most servers install a huge all-in-one plugin just for /tpa, /home and /rtp. LiteSMP does only these three things, and does them properly: no database, no dependencies, no tasks running every tick, and data that is written safely.
+
+[B]Features[/B]
+[LIST]
+[*][B]Teleport requests[/B] - /tpa, /tpaccept, /tpdeny, /tpcancel with clickable [Accept] / [Deny] buttons. Requests expire and can only be used once.
+[*][B]Homes[/B] - /sethome, /home, /delhome, /homes. Limits per permission (litesmp.homes.<number>).
+[*][B]Random teleport[/B] - /rtp finds a safe spot: solid ground, room to stand, no oceans or rivers. Chunks load asynchronously, so there are no lag spikes.
+[*][B]Warm-up and cooldowns[/B] - countdown that cancels when the player moves or takes damage, separate cooldown for each feature.
+[*][B]Fully customisable[/B] - every message lives in messages.yml (hex colours, gradients, MiniMessage, click and hover). Every message can play a sound.
+[*][B]SQLite or MySQL[/B] - pick your storage in config.yml. SQLite works out of the box (one local file); MySQL lets several servers share homes. All database work runs off the main thread, and if MySQL is unreachable the plugin falls back to SQLite instead of breaking.
+[*]Tab completion for everything, /litesmp reload
+[/LIST]
+
+[B]Commands[/B]
+[LIST]
+[*][B]/tpa <player>[/B] - ask to teleport to a player
+[*][B]/tpaccept[/B], [B]/tpdeny[/B] (alias /tpadeny), [B]/tpcancel[/B]
+[*][B]/rtp[/B] (alias /randomtp)
+[*][B]/sethome [name][/B], [B]/home [name][/B], [B]/delhome <name>[/B], [B]/homes[/B]
+[*][B]/litesmp reload[/B]
+[/LIST]
+
+[B]Permissions[/B]
+[LIST]
+[*][B]litesmp.tpa[/B], [B]litesmp.home[/B], [B]litesmp.rtp[/B] - use the feature (default: everyone)
+[*][B]litesmp.homes.<number>[/B] - home limit, for example litesmp.homes.10
+[*][B]litesmp.homes.unlimited[/B] - no home limit (default: op)
+[*][B]litesmp.bypass.cooldown[/B], [B]litesmp.bypass.warmup[/B] (default: op)
+[*][B]litesmp.admin[/B] - /litesmp reload (default: op)
+[/LIST]
+
+[B]Installation[/B]
+[LIST=1]
+[*]Put LiteSMP.jar into your plugins folder.
+[*]Restart the server.
+[*]Edit plugins/LiteSMP/config.yml and messages.yml, then run /litesmp reload.
+[/LIST]
+
+[B]Using it with EssentialsX[/B]
+EssentialsX has its own /tpa, /home and so on. Disable those in plugins/Essentials/config.yml under [ICODE]disabled-commands[/ICODE], or call LiteSMP with its prefix, for example /litesmp:tpa. The chat buttons use the short commands, so disabling the Essentials ones is recommended.
+
+[B]Requirements[/B]
+[LIST]
+[*]Paper (or a fork) 1.21 or newer, Java 21+
+[*]No other plugins needed (SQLite and MySQL drivers are built into Paper)
+[*]Not compatible with Folia
+[/LIST]
+
+[B]Support[/B]
+Found a bug or want a feature? Post in the discussion tab of this resource.
+----------------------------------------------------------------
+
+Before you publish - check the current SpigotMC rules and your own plugin:
+  * Read the SpigotMC resource rules on the "Post resource" page. Verify what they say about
+    AI-assisted code and about premium/free resources, and follow it.
+  * MySQL was NOT tested against a real MySQL server (only SQLite was) - test it before advertising it.
+  * Test every command on a real Paper server (1.21.x and the newest version), with two players.
+  * Take 2-3 screenshots (chat with the buttons, /homes list) - resources with images get more downloads.
+  * Put your support link and the version you tested in the description.
