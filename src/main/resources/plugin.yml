@@ -1,0 +1,6 @@
+name: LiteSMP
+version: '${version}'
+
+main: by.nightwisedev.litesmp.LiteSMP
+api-version: '26.4'
+load: POSTWORLD

@@ -1,0 +1,9 @@
+settings:
+  teleport:
+    expired_time: 10 # время истечения запроса
+messages:
+  teleport:
+    accepted_received: "Вы приняли запрос принят."
+    accepted_sender: "Ваш запрос принят."
+    declined: "Вы отклонили запрос."
+    expired: "Время вышло вы не можете принять запрос от этого игрока"
