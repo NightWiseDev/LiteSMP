@@ -118,7 +118,7 @@ public final class HomeCommands implements CommandExecutor, TabCompleter {
             messages.send(player, "home-world-missing", "name", name);
             return;
         }
-        teleportService.teleport(player, () -> location, "home", "home-teleported", "name", name);
+        teleportService.teleport(player, () -> TeleportService.fixed(location), "home", "home-teleported", "name", name);
     }
 
     private void deleteHome(Player player, String[] args) {

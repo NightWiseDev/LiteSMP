@@ -17,11 +17,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -50,7 +50,7 @@ public final class RtpCommand implements CommandExecutor {
     private final JavaPlugin plugin;
     private final Messages messages;
     private final TeleportService teleportService;
-    private final Set<UUID> searching = new HashSet<>();
+    private final Set<UUID> searching = ConcurrentHashMap.newKeySet();
 
     public RtpCommand(JavaPlugin plugin, Messages messages, TeleportService teleportService) {
         this.plugin = plugin;
@@ -88,12 +88,18 @@ public final class RtpCommand implements CommandExecutor {
 
         searching.add(player.getUniqueId());
         messages.send(player, "rtp-searching");
-        tryRandomSpot(player, world, 0);
+        // Remember where the player looks now; the search itself runs on other threads.
+        float yaw = player.getLocation().getYaw();
+        float pitch = player.getLocation().getPitch();
+        tryRandomSpot(player, world, 0, yaw, pitch);
         return true;
     }
 
-    /** One search attempt: pick a spot, load its chunk without blocking, test it, retry on failure. */
-    private void tryRandomSpot(Player player, World world, int attempt) {
+    /**
+     * One search attempt: pick a spot, load its chunk without blocking, test it on the thread that
+     * owns that chunk (required on Folia), retry on failure.
+     */
+    private void tryRandomSpot(Player player, World world, int attempt, float yaw, float pitch) {
         FileConfiguration config = plugin.getConfig();
         int maxAttempts = Math.max(1, config.getInt("rtp.max-attempts", 12));
 
@@ -103,30 +109,36 @@ public final class RtpCommand implements CommandExecutor {
         }
         if (attempt >= maxAttempts) {
             searching.remove(player.getUniqueId());
-            messages.send(player, "rtp-failed");
+            runFor(player, () -> messages.send(player, "rtp-failed"));
             return;
         }
 
         int[] xz = randomColumn(world);
-        world.getChunkAtAsync(xz[0] >> 4, xz[1] >> 4).whenComplete((chunk, error) ->
-                Bukkit.getScheduler().runTask(plugin, () -> {
-                    if (error != null) {
-                        tryRandomSpot(player, world, attempt + 1);
-                        return;
-                    }
-                    Location safe = findSafeSpot(world, xz[0], xz[1]);
-                    if (safe == null) {
-                        tryRandomSpot(player, world, attempt + 1);
-                        return;
-                    }
-                    searching.remove(player.getUniqueId());
-                    if (!player.isOnline()) {
-                        return;
-                    }
-                    safe.setYaw(player.getLocation().getYaw());
-                    safe.setPitch(player.getLocation().getPitch());
-                    teleportService.teleport(player, () -> safe, "rtp", "rtp-teleported");
-                }));
+        int chunkX = xz[0] >> 4;
+        int chunkZ = xz[1] >> 4;
+        world.getChunkAtAsync(chunkX, chunkZ).whenComplete((chunk, error) -> {
+            if (error != null) {
+                tryRandomSpot(player, world, attempt + 1, yaw, pitch);
+                return;
+            }
+            Bukkit.getRegionScheduler().run(plugin, world, chunkX, chunkZ, scheduled -> {
+                Location safe = findSafeSpot(world, xz[0], xz[1]);
+                if (safe == null) {
+                    tryRandomSpot(player, world, attempt + 1, yaw, pitch);
+                    return;
+                }
+                searching.remove(player.getUniqueId());
+                safe.setYaw(yaw);
+                safe.setPitch(pitch);
+                // Back to the player's own thread before touching the player.
+                runFor(player, () -> teleportService.teleport(player,
+                        () -> TeleportService.fixed(safe), "rtp", "rtp-teleported"));
+            });
+        });
+    }
+
+    private void runFor(Player player, Runnable action) {
+        player.getScheduler().run(plugin, scheduled -> action.run(), null);
     }
 
     /** A random X/Z in a ring between min-radius and max-radius around the configured centre. */

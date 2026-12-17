@@ -59,8 +59,8 @@ public final class LiteSMP extends JavaPlugin {
                 new PlayerListener(this, tpaManager, teleportService, homeManager, sharedStorage), this);
 
         // Clean out requests nobody answered, every 30 seconds.
-        getServer().getScheduler().runTaskTimer(this,
-                () -> tpaManager.purgeExpired(Math.max(1, getConfig().getInt("tpa.timeout-seconds", 30)) * 1000L),
+        getServer().getGlobalRegionScheduler().runAtFixedRate(this,
+                scheduled -> tpaManager.purgeExpired(Math.max(1, getConfig().getInt("tpa.timeout-seconds", 30)) * 1000L),
                 600L, 600L);
     }
 

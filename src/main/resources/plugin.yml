@@ -5,6 +5,7 @@ api-version: '1.21'
 description: Lightweight teleport requests, homes and random teleport for survival servers.
 authors: [nightwisedev]
 load: POSTWORLD
+folia-supported: true
 
 commands:
   tpa:

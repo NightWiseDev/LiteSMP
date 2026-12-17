@@ -11,10 +11,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Loads messages.yml and sends messages to players.
@@ -26,9 +26,9 @@ import java.util.UUID;
 public final class Messages {
 
     private final JavaPlugin plugin;
-    private final Set<String> warned = new HashSet<>();
-    private FileConfiguration messages = new YamlConfiguration();
-    private String prefix = "";
+    private final Set<String> warned = ConcurrentHashMap.newKeySet();
+    private volatile FileConfiguration messages = new YamlConfiguration();
+    private volatile String prefix = "";
 
     public Messages(JavaPlugin plugin) {
         this.plugin = plugin;

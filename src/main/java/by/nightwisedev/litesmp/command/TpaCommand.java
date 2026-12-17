@@ -105,8 +105,10 @@ public final class TpaCommand implements CommandExecutor, TabCompleter {
                 messages.send(target, "tpa-accepted-target", "player", requester.getName());
                 messages.send(requester, "tpa-accepted-sender", "player", target.getName());
                 // The requester travels to the target, to wherever the target is when the warm-up ends.
-                teleportService.teleport(requester, () -> target.isOnline() ? target.getLocation() : null,
-                        "tpa", "tpa-teleported", "player", target.getName());
+                // Start it on the requester's own thread (matters on Folia).
+                String targetName = target.getName();
+                requester.getScheduler().run(plugin, scheduled -> teleportService.teleport(requester,
+                        () -> teleportService.locationOf(target), "tpa", "tpa-teleported", "player", targetName), null);
             }
         }
     }
