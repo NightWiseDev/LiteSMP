@@ -66,11 +66,23 @@ public final class RtpCommand implements CommandExecutor {
             return true;
         }
 
-        World world = player.getWorld();
+        // /rtp may be typed in the worlds listed in enabled-worlds (for example a spawn/hub world).
         List<String> enabledWorlds = plugin.getConfig().getStringList("rtp.enabled-worlds");
-        if (!enabledWorlds.contains(world.getName())) {
+        if (!enabledWorlds.contains(player.getWorld().getName())) {
             messages.send(player, "rtp-disabled-world");
             return true;
+        }
+        // Where the player lands: the world they stand in, or the fixed target-world.
+        String targetName = plugin.getConfig().getString("rtp.target-world", "current");
+        World world = player.getWorld();
+        if (targetName != null && !targetName.isBlank() && !targetName.equalsIgnoreCase("current")) {
+            World target = Bukkit.getWorld(targetName);
+            if (target == null) {
+                plugin.getLogger().warning("rtp.target-world '" + targetName + "' does not exist (use the world folder name).");
+                messages.send(player, "rtp-failed");
+                return true;
+            }
+            world = target;
         }
         if (searching.contains(player.getUniqueId())) {
             messages.send(player, "rtp-already-searching");

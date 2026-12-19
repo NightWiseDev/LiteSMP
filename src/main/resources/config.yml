@@ -48,9 +48,13 @@ homes:
   blocked-worlds: []
 
 rtp:
-  # /rtp only works in these worlds (use the world folder names).
+  # Worlds where players may type /rtp (use the world folder names).
+  # Add your spawn/hub world here if players should be able to /rtp from it.
   enabled-worlds:
     - world
+  # Where the player lands. "current" = the world they are standing in.
+  # Write a world name (for example "world") to always send players there, even when /rtp is used in the spawn world.
+  target-world: current
   # Where the random area is centred: "spawn", "border" (the world border centre) or "x,z" such as "0,0".
   center: spawn
   # The player lands between min-radius and max-radius blocks from the centre.
